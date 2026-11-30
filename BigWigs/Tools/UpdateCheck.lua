@@ -6,7 +6,7 @@
 -- PORT_VERSION goes up by one with every release pushed to GitHub (also "-sirusN" in the .toc versions).
 --
 
-local PORT_VERSION = 4
+local PORT_VERSION = 5
 local PREFIX = "BWSirus"
 local URL = "github.com/tran4/BigWigs-for-Sirus"
 

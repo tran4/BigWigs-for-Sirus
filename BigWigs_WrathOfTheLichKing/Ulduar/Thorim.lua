@@ -48,6 +48,7 @@ function mod:GetOptions()
 		{312911, "SAY"}, -- Runic Detonation
 		runicMarker,
 		312895, -- Chain Lightning
+		{312891, "OFF"}, -- Charge Orb (3.3.5: the orb on the arena floor in stage 1, from the fight log, not in DBM; off by default on request)
 		62604, -- Frostbolt Volley
 		62017, -- Lightning Shock
 	}
@@ -65,6 +66,7 @@ function mod:OnBossEnable()
 	self:Log("SPELL_AURA_APPLIED_DOSE", "RunicDetonation", 312911, 312910, 312558, 312557, 62526, 62527)
 	self:Log("SPELL_CAST_SUCCESS", "FrostboltVolley", 62604)
 	self:Log("SPELL_DAMAGE", "LightningShockDamage", 62017, 312539, 312892)
+	self:Log("SPELL_CAST_START", "ChargeOrb", 312891) -- 3.3.5: fight log of the user (25 heroic, 29.11.2026)
 	self:RegisterEvent("CHAT_MSG_MONSTER_YELL")
 end
 
@@ -72,12 +74,22 @@ function mod:OnEngage()
 	self:SetStage(1)
 	self:Berserk(369)
 	self:Bar("hardmode", 175, L.hardmode, L.hardmode_icon)
+	self:CDBar(312891, 29) -- 3.3.5: the first Charge Orb 29.4s after the engage yell (fight log)
 	self:OpenProximity("proximity", 11)
+end
+
+-- 3.3.5: Charge Orb, the lightning on the arena floor in stage 1: every 15.3-19.3s (fight log of the user, 25 heroic,
+-- 29.11.2026), not in DBM Sirus
+function mod:ChargeOrb(args)
+	self:Message(312891, "yellow")
+	self:CDBar(312891, 15.3)
 end
 
 --------------------------------------------------------------------------------
 -- Event Handlers
 --
+
+local lightningSoon -- 3.3.5: defined below with LightningCharge
 
 function mod:CHAT_MSG_MONSTER_YELL(_, msg)
 	if msg:find(L.engage_trigger, nil, true) then
@@ -87,6 +99,9 @@ function mod:CHAT_MSG_MONSTER_YELL(_, msg)
 		self:Message("stages", "cyan", CL.stage:format(2), false)
 		self:PlaySound("stages", "long")
 		self:StopBar(L.hardmode)
+		self:StopBar(312891) -- 3.3.5: no Charge Orb on the pedestal
+		self:CDBar(312897, 32) -- 3.3.5: the first Lightning Charge 32.0s after this yell (fight log)
+		lightningSoon(self, 32)
 		self:StopBerserk(self:SpellName(26662)) -- the Berserk bar text
 		self:Berserk(300) -- the boss fight on the pedestal
 	elseif msg:find(L.defeat_trigger, nil, true) then
@@ -110,9 +125,17 @@ function mod:StormhammerSuccess(args)
 	self:ScheduleTimer("CastBar", 2, 62042, 16)
 end
 
+-- 3.3.5: the lightning runs along the floor from a pillar a few seconds before Thorim's cone goes that way: a warning 4s
+-- before the next cone (every 16.0s in the fight log of the user, 25 heroic, 29.11.2026)
+function lightningSoon(self, length)
+	self:CancelDelayedMessage(CL.soon:format(self:SpellName(312897)))
+	self:DelayedMessage(312897, length - 4, "yellow", CL.soon:format(self:SpellName(312897)), nil, "alert")
+end
+
 function mod:LightningCharge(args)
 	self:Message(312897, "orange")
 	self:CDBar(312897, 16)
+	lightningSoon(self, 16)
 end
 
 function mod:UnbalancingStrike(args)

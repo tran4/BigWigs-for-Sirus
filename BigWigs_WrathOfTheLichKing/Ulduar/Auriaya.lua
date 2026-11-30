@@ -77,8 +77,9 @@ end
 function mod:TerrifyingScreech(args)
 	self:Message(312955, "red")
 	self:PlaySound(312955, "long") -- fear
-	self:ScheduleTimer("Bar", 2, 312955, 35.5)
-	self:DelayedMessage(312955, 34, "yellow", CL.soon:format(args.spellName))
+	-- 3.3.5: every 41.6-54.6s from the cast start in the fight log of the user (25 heroic, 29.11.2026, 5 of 5), DBM 37.5
+	self:ScheduleTimer("Bar", 2, 312955, 39.6)
+	self:DelayedMessage(312955, 38.1, "yellow", CL.soon:format(args.spellName))
 end
 
 function mod:SonicScreech(args)

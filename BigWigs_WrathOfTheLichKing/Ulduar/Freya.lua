@@ -139,7 +139,7 @@ function mod:GroundTremor(args)
 		prevTremor = args.time
 		self:Message(312842, "orange", CL.casting:format(args.spellName))
 		self:PlaySound(312842, "alert") -- stop casting
-		self:CDBar(312842, 28)
+		self:CDBar(312842, 35.6) -- 3.3.5: 35.6s or more in the fight log of the user (25 heroic, 29.11.2026, 16 of 16), DBM 28
 	end
 end
 

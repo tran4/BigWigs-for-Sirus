@@ -193,7 +193,7 @@ function mod:BrainLink(args)
 	brainLinkList[#brainLinkList + 1] = args.destName
 	self:TargetsMessage(312995, "yellow", brainLinkList, 2, nil, nil, 0.5)
 	if #brainLinkList == 1 then
-		self:CDBar(312995, 25.5)
+		self:CDBar(312995, 21.6) -- 3.3.5: came 1.3-3.9s before the DBM 25.5s bar ended (fight log, 25 heroic, 29.11.2026)
 	end
 	self:CustomIcon(brainLinkMarker, args.destName, brainLinkIcon)
 	brainLinkIcon = brainLinkIcon - 1

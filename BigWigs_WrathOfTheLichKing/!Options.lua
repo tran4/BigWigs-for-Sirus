@@ -463,6 +463,7 @@ BigWigs:AddSounds("Hodir", {
 
 BigWigs:AddColors("Thorim", {
 	[62017] = "blue",
+	[312891] = "yellow",
 	[312897] = "orange",
 	[312898] = {"blue","purple"},
 	[312907] = {"blue","yellow"},
@@ -892,7 +893,6 @@ BigWigs:AddSounds("Professor Putricide", {
 
 BigWigs:AddColors("Blood Prince Council", {
 	[71718] = "yellow",
-	[71807] = {"blue","yellow"},
 	[71943] = "cyan",
 	[72037] = {"blue","orange","yellow"},
 	[72039] = "red",
@@ -941,7 +941,7 @@ BigWigs:AddColors("Valithria Dreamwalker", {
 	[70935] = "orange",
 	[71179] = {"blue","yellow"},
 	[72483] = "yellow",
-	portals = "orange",
+	["portals"] = "orange",
 })
 
 BigWigs:AddSounds("Valithria Dreamwalker", {
@@ -950,7 +950,7 @@ BigWigs:AddSounds("Valithria Dreamwalker", {
 	[70935] = "alert",
 	[71179] = "underyou",
 	[72483] = "info",
-	portals = "info",
+	["portals"] = "info",
 })
 
 BigWigs:AddColors("Sindragosa", {

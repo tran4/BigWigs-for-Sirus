@@ -222,6 +222,13 @@ end
 
 local enablemobs = {}
 
+-- 3.3.5: a defeated boss (Thorim, Freya) turns friendly but stays in combat a while (Sif, the outro); a target or a
+-- mouseover on it re-enabled the module and the encounter emulation engaged it again (a false engage and a wipe after
+-- the win, fight log 29.11.2026). Not within 120s of the win, like EnableModulesByChat.
+local function recentlyWon(module)
+	return module.lastWinTime and GetTime() - module.lastWinTime < 120
+end
+
 local function UpdateMouseoverUnit()
 	local GUID = UnitGUID("mouseover")
 	if not GUID or issecretvalue(GUID) then return end
@@ -233,7 +240,7 @@ local function UpdateMouseoverUnit()
 			for i = 1, #moduleNameOrTable do
 				local moduleName = moduleNameOrTable[i]
 				local module = bosses[moduleName]
-				if module and not module:IsEnabled() and (not module.VerifyEnable or module:VerifyEnable("mouseover", creatureID, GetBestMapForUnit("player"))) then
+				if module and not module:IsEnabled() and not recentlyWon(module) and (not module.VerifyEnable or module:VerifyEnable("mouseover", creatureID, GetBestMapForUnit("player"))) then
 					module:Enable()
 					if not module:IsWorldModule() then
 						module:Sync("Enable", module.moduleName, true)
@@ -242,7 +249,7 @@ local function UpdateMouseoverUnit()
 			end
 		elseif moduleNameOrTable then
 			local module = bosses[moduleNameOrTable]
-			if module and not module:IsEnabled() and (not module.VerifyEnable or module:VerifyEnable("mouseover", creatureID, GetBestMapForUnit("player"))) then
+			if module and not module:IsEnabled() and not recentlyWon(module) and (not module.VerifyEnable or module:VerifyEnable("mouseover", creatureID, GetBestMapForUnit("player"))) then
 				module:Enable()
 				if not module:IsWorldModule() then
 					module:Sync("Enable", module.moduleName, true)
@@ -259,13 +266,13 @@ local function UnitTargetChanged(_, mobId, unitTarget)
 			for i = 1, #moduleNameOrTable do
 				local moduleName = moduleNameOrTable[i]
 				local module = bosses[moduleName]
-				if module and not module:IsEnabled() and (not module.VerifyEnable or module:VerifyEnable(unitTarget, mobId, GetBestMapForUnit("player"))) then
+				if module and not module:IsEnabled() and not recentlyWon(module) and (not module.VerifyEnable or module:VerifyEnable(unitTarget, mobId, GetBestMapForUnit("player"))) then
 					module:Enable()
 				end
 			end
 		elseif moduleNameOrTable then
 			local module = bosses[moduleNameOrTable]
-			if module and not module:IsEnabled() and (not module.VerifyEnable or module:VerifyEnable(unitTarget, mobId, GetBestMapForUnit("player"))) then
+			if module and not module:IsEnabled() and not recentlyWon(module) and (not module.VerifyEnable or module:VerifyEnable(unitTarget, mobId, GetBestMapForUnit("player"))) then
 				module:Enable()
 			end
 		end
