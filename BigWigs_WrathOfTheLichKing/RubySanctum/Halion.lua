@@ -63,22 +63,46 @@ function mod:OnBossEnable()
 	self:RegisterEvent("UNIT_HEALTH")
 end
 
+-- 3.3.5 (experimental): the timers of the normal difficulty from the fight log of the user (Sirus 25 normal, 15 tries,
+-- 24.11.2026, tools/bwdelays.lua): while Halion casts a breath (2s) his other timers stand still, so every breath of the
+-- same Halion pushes them by 2s. Fiery Combustion: 25s (the first 17s), Meteor Strike: 38s (the first 18s), Soul
+-- Consumption: 20s (the first 22.4s after stage 2) + 2s per breath; the model matched 30/30 meteors, 31/31 repeated
+-- combustions and ~60/78 consumptions to 0.2s. The breaths themselves are random: flame 18-27s (the first 5.5-15s),
+-- twilight 12-16s (the first 17-19s after stage 2). Heroic keeps the DBM timers (no log).
+local BREATH_PUSH = 2
+local function log(self, normal, heroic)
+	if self:Heroic() then return heroic end
+	return normal
+end
+-- a breath of one Halion: his own timer bars move by the cast time (normal only, see above)
+local function pushBars(self, ...)
+	if self:Heroic() then return end
+	for i = 1, select("#", ...) do
+		local key = select(i, ...)
+		local left = self:BarTimeLeft(key)
+		if left > 0 then
+			self:Bar(key, left + BREATH_PUSH)
+		end
+	end
+end
+
 function mod:OnEngage()
 	self:SetStage(1)
 	warnedStage2, warnedStage3 = false, false
 	prevMeteor = 0
 	self:Berserk(480)
-	self:Bar(74648, 20)
-	self:Bar(74562, 15)
-	self:CDBar(74526, 10)
+	self:Bar(74648, log(self, 18, 20))
+	self:Bar(74562, log(self, 17, 15))
+	self:CDBar(74526, log(self, 5.5, 10))
 end
 
 --------------------------------------------------------------------------------
 -- Event Handlers
 --
 
-local function consumptionCD(self)
-	return self:Heroic() and 20 or 25
+local function consumptionCD(self, combustion) -- 3.3.5: the fight log for the normal difficulty, see OnEngage
+	if self:Heroic() then return 20 end
+	return combustion and 25 or 20 -- + 2s per breath (pushBars)
 end
 
 function mod:CHAT_MSG_MONSTER_YELL(_, msg)
@@ -90,8 +114,8 @@ function mod:CHAT_MSG_MONSTER_YELL(_, msg)
 		self:StopBar(74562)
 		self:Message("stages", "cyan", CL.stage:format(2), false)
 		self:PlaySound("stages", "long")
-		self:CDBar(75954, 20)
-		self:Bar(74792, 20)
+		self:CDBar(75954, log(self, 17, 20))
+		self:Bar(74792, log(self, 22.4, 20))
 		self:Bar(77844, self:Heroic() and 40 or 35)
 	elseif msg:find(L.stage3_trigger, nil, true) then
 		self:SetStage(3)
@@ -102,7 +126,7 @@ function mod:CHAT_MSG_MONSTER_YELL(_, msg)
 	elseif msg:find(L.meteor_trigger, nil, true) then -- DBM: there is no combat log cast, only the yell
 		self:Message(74648, "orange")
 		self:CastBar(74648, 7)
-		self:Bar(74648, 40)
+		self:Bar(74648, log(self, 38, 40)) -- + 2s per flame breath (pushBars)
 	end
 end
 
@@ -131,12 +155,14 @@ end
 
 function mod:DarkBreath(args)
 	self:Message(75954, "orange")
-	self:CDBar(75954, 19)
+	self:CDBar(75954, log(self, 12, 19))
+	pushBars(self, 74792) -- 3.3.5: Soul Consumption stands still during the breath
 end
 
 function mod:FlameBreath(args)
 	self:Message(74526, "orange")
-	self:CDBar(74526, 19)
+	self:CDBar(74526, log(self, 18, 19))
+	pushBars(self, 74562, 74648) -- 3.3.5: Fiery Combustion and Meteor Strike stand still during the breath
 end
 
 function mod:SoulConsumption(args)
@@ -151,7 +177,7 @@ end
 
 function mod:FieryCombustion(args)
 	self:TargetMessage(74562, "red", args.destName)
-	self:Bar(74562, consumptionCD(self))
+	self:Bar(74562, consumptionCD(self, true))
 	self:CustomIcon(consumptionMarker, args.destName, 8)
 	if self:Me(args.destGUID) then
 		self:PlaySound(74562, "runaway")
