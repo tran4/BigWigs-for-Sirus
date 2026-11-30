@@ -48,7 +48,7 @@ function mod:OnEngage()
 	self:Bar("bombs", 40, L.bombs, L.bombs_icon)
 	self:CDBar(43140, 12)
 	self:Berserk(360)
-	-- 3.3.5 (experimental): the fight log of the user (Sirus 10 normal): Flame Breath every 10.5s, no breath during the Fire Bombs
+	-- 3.3.5: the fight log of the user (Sirus 10 normal): Flame Breath every 10.5s, no breath during the Fire Bombs
 	-- (the next one 11.6-15.7s after the bombs yell), the bombs every 32-40s (DBM: breath 12s, bombs 50s)
 end
 

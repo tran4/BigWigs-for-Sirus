@@ -61,7 +61,7 @@ end
 function mod:IntimidatingRoar(args)
 	self:Message(74384, "red")
 	self:PlaySound(74384, "alarm")
-	-- 3.3.5 (experimental): 36.8-40.2s in the fight log of the user (Sirus 25 normal, 24.11.2026), DBM 30; heroic keeps 30
+	-- 3.3.5: 36.8-40.2s in the fight log of the user (Sirus 25 normal, 24.11.2026), DBM 30; heroic keeps 30
 	local cd = self:Heroic() and 30 or 36.8
 	self:DelayedMessage(74384, cd - 3, "yellow", CL.soon:format(args.spellName))
 	self:CDBar(74384, cd)

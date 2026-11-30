@@ -63,7 +63,7 @@ function mod:OnBossEnable()
 	self:RegisterEvent("UNIT_HEALTH")
 end
 
--- 3.3.5 (experimental): the timers of the normal difficulty from the fight log of the user (Sirus 25 normal, 15 tries,
+-- 3.3.5: the timers of the normal difficulty from the fight log of the user (Sirus 25 normal, 15 tries,
 -- 24.11.2026, tools/bwdelays.lua): while Halion casts a breath (2s) his other timers stand still, so every breath of the
 -- same Halion pushes them by 2s. Fiery Combustion: 25s (the first 17s), Meteor Strike: 38s (the first 18s), Soul
 -- Consumption: 20s (the first 22.4s after stage 2) + 2s per breath; the model matched 30/30 meteors, 31/31 repeated

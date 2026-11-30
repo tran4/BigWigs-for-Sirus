@@ -66,7 +66,7 @@ function mod:ElectricalStorm(args)
 	self:CastBar(43648, 8)
 	self:DelayedMessage(43648, 50, "yellow", CL.soon:format(args.spellName))
 	self:CDBar(43648, 60)
-	-- 3.3.5 (experimental): no Static Disruption during the storm (8s) and ~5s after it (fight log: 13s after the storm started)
+	-- 3.3.5: no Static Disruption during the storm (8s) and ~5s after it (fight log: 13s after the storm started)
 	if self:BarTimeLeft(44008) < 13 then
 		self:CDBar(44008, 13)
 	end

@@ -83,8 +83,20 @@ function mod:Heal(args)
 	end
 end
 
+-- 3.3.5: every 40.0s, or 53.0s when Power Drain ("Darkness comes for you...") comes after the time of the bolts: the
+-- fight logs of the user (10 normal, 23.11 and 30.11.2026, 5 of 5). Power Drain has its own cycle, so when the bolts
+-- haven't come 0.5s after the 40s bar, a bar for the 13s delay.
+local boltsCount = 0
+local function boltsLate(self, count)
+	if count == boltsCount then
+		self:Bar(43383, 12.5)
+	end
+end
+
 function mod:SpiritBolts()
+	boltsCount = boltsCount + 1
 	self:CDBar(43383, 40)
+	self:ScheduleTimer(boltsLate, 40.5, self, boltsCount)
 end
 
 function mod:SiphonSoul(args)
