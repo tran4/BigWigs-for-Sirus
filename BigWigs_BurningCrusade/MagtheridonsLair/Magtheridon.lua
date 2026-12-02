@@ -73,8 +73,10 @@ function mod:OnEngage()
 	handTargets = {}
 	if self:Heroic() then
 		self:CDBar(305129, 80)
-		self:CDBar(305131, 15)
-		self:CDBar(305134, 15)
+		-- 3.3.5: the fight log of the user (01.12.2026, 25 heroic, one kill): the first Seal 20s, the first Devastating
+		-- Strike 30s after "I... am... unleashed!" (DBM 15/15)
+		self:CDBar(305131, 20)
+		self:CDBar(305134, 30)
 	else
 		self:Quake(30)
 		self:Nova()
@@ -185,7 +187,7 @@ function mod:HeroicNova(args)
 	self:Message(305129, "red", CL.casting:format(self:SpellName(305129)))
 	self:PlaySound(305129, "long")
 	self:CDBar(305129, 80)
-	self:CDBar(305134, 15)
+	-- 3.3.5: the fight log: Devastating Strike keeps its own 15s cycle through the gates (2 of 3), no restart (DBM)
 end
 
 do

@@ -46,6 +46,8 @@ function mod:OnBossEnable()
 	self:Log("SPELL_CAST_START", "RepellingWave", 74509)
 	self:Log("SPELL_AURA_APPLIED", "BladeTempest", 75125)
 	self:Log("SPELL_AURA_APPLIED", "EnervatingBrand", 74505)
+	self:Log("SPELL_CAST_SUCCESS", "EnervatingBrandSuccess", 74502)
+	self:Log("SPELL_CAST_SUCCESS", "BladeTempestSuccess", 75125)
 	self:RegisterUnitEvent("UNIT_HEALTH", nil, "boss1")
 end
 
@@ -53,6 +55,24 @@ function mod:OnEngage()
 	warned = {}
 	brandIcon = 8
 	self:OpenProximity("proximity", 12)
+	-- 3.3.5: the fight log of the user (01.12.2026, 25 normal, 2 kills): DBM has no cooldowns. Brand 13.0s then every
+	-- 30-35s, Blade Tempest 18.1s then 28-29s, Repelling Wave 33.5-35.3s then 37-44s; the bars follow Baltharus himself,
+	-- not his clone (39899), whose casts are irregular.
+	self:CDBar(74505, 13)
+	self:CDBar(75125, 18.1)
+	self:CDBar(74509, 33.5)
+end
+
+local function isBaltharus(self, args)
+	return self:MobId(args.sourceGUID) == 39751
+end
+
+function mod:EnervatingBrandSuccess(args)
+	if isBaltharus(self, args) then self:CDBar(74505, 30) end
+end
+
+function mod:BladeTempestSuccess(args)
+	if isBaltharus(self, args) then self:CDBar(75125, 28) end
 end
 
 --------------------------------------------------------------------------------
@@ -63,6 +83,7 @@ function mod:RepellingWave(args)
 	self:Message(74509, "red")
 	self:PlaySound(74509, "alarm")
 	self:CastBar(74509, 4)
+	if isBaltharus(self, args) then self:CDBar(74509, 36.8) end -- 3.3.5: the fight log, see OnEngage
 end
 
 function mod:BladeTempest(args)

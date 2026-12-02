@@ -14,6 +14,7 @@ mod:SetEncounterID(650)
 --
 
 local rockCount = 1
+local hatefulHits, prevHateful = 0, 0 -- 3.3.5: see StunningBlow
 
 --------------------------------------------------------------------------------
 -- Localization
@@ -49,6 +50,9 @@ end
 function mod:OnBossEnable()
 	self:Log("SPELL_CAST_START", "GroundSlam", 33525)
 	self:Log("SPELL_CAST_START", "HatefulStrike", 305197)
+	-- 3.3.5: on Sirus Hateful Strike has no cast, only its damage (the fight log of the user (01.12.2026, 25 heroic)
+	self:Log("SPELL_DAMAGE", "HatefulStrikeHit", 305197)
+	self:Log("SPELL_MISSED", "HatefulStrikeHit", 305197)
 	self:Log("SPELL_CAST_START", "StunningBlow", 305183)
 	self:Log("SPELL_CAST_SUCCESS", "Hands", 305188)
 	self:Log("SPELL_CAST_SUCCESS", "CaveIn", 36240)
@@ -61,6 +65,7 @@ end
 
 function mod:OnEngage()
 	rockCount = 1
+	hatefulHits, prevHateful = 0, 0
 	if self:Heroic() then
 		self:CDBar(305188, 24)
 		self:CDBar(305197, 20)
@@ -103,8 +108,21 @@ function mod:HatefulStrike()
 	self:CDBar(305197, 6)
 end
 
+-- 3.3.5: the fight log of the user (01.12.2026, 25 heroic, 28 casts): Stunning Blow every 16.0s (DBM 20), Hateful
+-- Strike 5.0s and 11.1s after it (two hits per Stunning Blow, every time).
 function mod:StunningBlow()
-	self:CDBar(305183, 20)
+	self:CDBar(305183, 16)
+	hatefulHits = 0
+	self:CDBar(305197, 5)
+end
+
+function mod:HatefulStrikeHit(args)
+	if args.time - prevHateful < 2 then return end -- one strike hits up to 3 players
+	prevHateful = args.time
+	hatefulHits = hatefulHits + 1
+	if hatefulHits == 1 then
+		self:CDBar(305197, 6)
+	end
 end
 
 function mod:Hands(args)

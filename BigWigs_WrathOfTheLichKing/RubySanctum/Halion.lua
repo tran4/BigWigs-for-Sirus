@@ -44,8 +44,8 @@ function mod:GetOptions()
 		{74792, "SAY"}, -- Soul Consumption
 		consumptionMarker,
 		74648, -- Meteor Strike
-		{74526, "TANK_HEALER"}, -- Flame Breath
-		{75954, "TANK_HEALER"}, -- Dark Breath
+		74526, -- Flame Breath -- 3.3.5: for everyone (user's request), retail: TANK_HEALER
+		75954, -- Dark Breath -- 3.3.5: for everyone (user's request), retail: TANK_HEALER
 		77844, -- Twilight Cutter
 	}
 end

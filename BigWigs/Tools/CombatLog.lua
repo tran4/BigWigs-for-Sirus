@@ -255,15 +255,24 @@ frame:RegisterEvent("ADDON_LOADED")
 
 -- What BigWigs did, to compare with the actions of the mobs
 local bw = {}
+-- Before the fight (the engage by a yell or by the first hit comes before PLAYER_REGEN_DISABLED, the first bars with it)
+-- the lines wait with the chat before the pull, or the first bars of every boss were missing from the log.
+local function addBW(text, mergeKey, window)
+	if fight then
+		add(text, mergeKey, window)
+	elseif db and db.enabled and inInstance() then
+		pre[#pre + 1] = {GetTime(), text}
+		if #pre > 50 then table.remove(pre, 1) end
+	end
+end
 local function onBW(event, module, a, b, c)
-	if not fight then return end
 	local name = type(module) == "table" and (module.moduleName or module.name) or tostring(module)
 	if event == "BigWigs_StartBar" then
-		add(format("BW_BAR        %s  \"%s\" %s [%s]", name, tostring(b), tostring(c), tostring(a)))
+		addBW(format("BW_BAR        %s  \"%s\" %s [%s]", name, tostring(b), tostring(c), tostring(a)))
 	elseif event == "BigWigs_Message" then
-		add(format("BW_MESSAGE    %s  \"%s\" [%s]", name, tostring(b), tostring(a)), "bwm" .. tostring(b), 0.5)
+		addBW(format("BW_MESSAGE    %s  \"%s\" [%s]", name, tostring(b), tostring(a)), "bwm" .. tostring(b), 0.5)
 	else
-		add(format("BW_%s  %s", event:gsub("^BigWigs_OnBoss", ""):upper(), name))
+		addBW(format("BW_%s  %s", event:gsub("^BigWigs_OnBoss", ""):upper(), name))
 	end
 end
 for _, e in next, {"BigWigs_OnBossEngage", "BigWigs_OnBossWin", "BigWigs_OnBossWipe", "BigWigs_StartBar", "BigWigs_Message"} do
