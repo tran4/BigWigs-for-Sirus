@@ -56,7 +56,7 @@ function mod:OnEngage()
 	brandIcon = 8
 	self:OpenProximity("proximity", 12)
 	-- 3.3.5: the fight log of the user (01.12.2026, 25 normal, 2 kills): DBM has no cooldowns. Brand 13.0s then every
-	-- 30-35s, Blade Tempest 18.1s then 28-29s, Repelling Wave 33.5-35.3s then 37-44s; the bars follow Baltharus himself,
+	-- 30-35s, Blade Tempest 18.1s then 28-29s, Repelling Wave 33.5-35.4s then 34.7-44.2s (04.12.2026 too); the bars follow Baltharus himself,
 	-- not his clone (39899), whose casts are irregular.
 	self:CDBar(74505, 13)
 	self:CDBar(75125, 18.1)
@@ -83,7 +83,7 @@ function mod:RepellingWave(args)
 	self:Message(74509, "red")
 	self:PlaySound(74509, "alarm")
 	self:CastBar(74509, 4)
-	if isBaltharus(self, args) then self:CDBar(74509, 36.8) end -- 3.3.5: the fight log, see OnEngage
+	if isBaltharus(self, args) then self:CDBar(74509, 34.7) end -- 3.3.5: the fight logs, see OnEngage (34.7-44.2s)
 end
 
 function mod:BladeTempest(args)

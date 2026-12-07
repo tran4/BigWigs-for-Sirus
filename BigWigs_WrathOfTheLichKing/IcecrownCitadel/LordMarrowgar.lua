@@ -59,8 +59,10 @@ end
 function mod:BoneStorm(args)
 	self:Message(69076, "red")
 	self:PlaySound(69076, "alarm")
-	self:CDBar(69076, 90)
-	self:DelayedMessage(69076, 85, "orange", CL.soon:format(args.spellName))
+	-- 3.3.5: the bar starts with the storm (its aura) and ends at the next cast start (3s before the storm): 87.4-92.6s
+	-- in the fight log of the user (25 heroic, 04.12.2026, 10 of 10), DBM 90 from the storm
+	self:CDBar(69076, 87.4)
+	self:DelayedMessage(69076, 82.4, "orange", CL.soon:format(args.spellName))
 	local diff = self:Difficulty()
 	self:CastBar(69076, (self:Heroic() or diff == 4) and 30 or 20) -- ~30s on heroic and 25 normal, ~20s on 10 normal
 	if not self:Heroic() then
@@ -78,7 +80,8 @@ end
 function mod:BoneSpikeGraveyard(args)
 	self:Message(69057, "yellow", CL.casting:format(args.spellName))
 	self:PlaySound(69057, "alert")
-	self:CDBar(69057, 18)
+	-- 3.3.5: 15.1-22.8s on 25 heroic in the fight log of the user (04.12.2026, 4 pulls, 72 casts), DBM 18
+	self:CDBar(69057, self:Heroic() and 15 or 18)
 end
 
 function mod:Impale(args) -- the summon's source is the impaled player

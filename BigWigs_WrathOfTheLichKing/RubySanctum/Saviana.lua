@@ -49,8 +49,11 @@ end
 
 function mod:OnEngage()
 	beaconIcon = 8
-	self:Bar(74452, 32)
-	self:CDBar(74403, 12)
+	-- 3.3.5: the fight logs of the user (25 normal, 01.12 and 04.12.2026, 2 kills): Conflagration 33.7-34.1s, Flame Breath
+	-- 13.9s, Enrage 19.9s, then every 24-26.5s (DBM 32/12, no Enrage timer)
+	self:Bar(74452, 33.7)
+	self:CDBar(74403, 13.9)
+	self:CDBar(78722, 19.9)
 	self:OpenProximity("proximity", 10)
 end
 
@@ -69,6 +72,7 @@ function mod:Enrage(args)
 		self:PlaySound(78722, "alert")
 	end
 	self:Bar(78722, 10, CL.other:format(args.spellName, CL.active))
+	self:CDBar(78722, 24) -- 3.3.5: fight log, see OnEngage
 end
 
 function mod:EnrageRemoved(args)

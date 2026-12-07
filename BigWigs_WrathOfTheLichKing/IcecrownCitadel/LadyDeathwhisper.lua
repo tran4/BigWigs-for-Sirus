@@ -95,6 +95,8 @@ function mod:OnBossEnable()
 	self:Log("SPELL_AURA_APPLIED_DOSE", "TouchOfInsignificance", 71204)
 	self:Log("SPELL_CAST_START", "Frostbolt", 71420, 72007, 72501, 72502)
 	self:Log("SPELL_INTERRUPT", "FrostboltInterrupted", 71420, 72007, 72501, 72502)
+	-- 3.3.5: the cast, the debuff on every player restarted the bar up to 16 times (fight log of the user, 04.12.2026)
+	self:Log("SPELL_CAST_SUCCESS", "FrostboltVolley", 72906, 72908, 72905, 72907)
 	self:Log("SPELL_AURA_APPLIED", "FrostboltVolley", 72906, 72908, 72905, 72907)
 	self:RegisterEvent("CHAT_MSG_MONSTER_YELL")
 end
@@ -264,8 +266,13 @@ function mod:FrostboltInterrupted()
 	self:StopCastBar(72007)
 end
 
-function mod:FrostboltVolley()
-	self:CDBar(72906, 20)
+do
+	local prev = 0
+	function mod:FrostboltVolley(args)
+		if args.time - prev < 10 then return end -- 3.3.5: one bar per volley (every 20-25s in the fight log)
+		prev = args.time
+		self:CDBar(72906, 20)
+	end
 end
 
 function mod:ShroudOnYou(args) -- 3.3.5: WA "T10 Pack" (LDW - Shroud of the Occult on the player)

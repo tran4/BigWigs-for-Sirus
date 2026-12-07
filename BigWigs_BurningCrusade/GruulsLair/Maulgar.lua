@@ -28,7 +28,8 @@ function mod:OnBossEnable()
 	self:Log("SPELL_CAST_SUCCESS", "IntimidatingRoar", 16508)
 	self:Log("SPELL_AURA_APPLIED", "Might", 305216)
 	self:Log("SPELL_AURA_REMOVED", "MightRemoved", 305216)
-	self:Log("SPELL_AURA_APPLIED", "MaulgarMight", 305240, 305241) -- 3.3.5: heroic, Maulgar alone (fight log)
+	-- 3.3.5: heroic, Maulgar alone (fight logs): flame, shadow, arcane, holy - from the last council member alive
+	self:Log("SPELL_AURA_APPLIED", "MaulgarMight", 305240, 305241, 305242, 305243)
 	self:Log("SPELL_AURA_APPLIED", "SpellShield", 305247, 33054)
 	self:Log("SPELL_CAST_START", "Interrupt", 305221)
 end

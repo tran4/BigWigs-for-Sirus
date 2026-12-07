@@ -286,8 +286,10 @@ function mod:ShadowyBarrierRemoved(args)
 	self:StopBar(312995)
 	self:StopBar(64465)
 	self:DelayedMessage(64465, 40, "orange", CL.soon:format(self:SpellName(64465)))
-	self:CDBar(313000, 25, CL.count:format(self:SpellName(313000), roarCount + 1))
-	self:DelayedMessage(313000, 15, "yellow", CL.soon:format(self:SpellName(313000)))
+	-- 3.3.5: the fight log of the user (25 heroic, 06.12.2026, 2 kills): the first 22.6-22.8s after stage 3, then 20.7-24.8s
+	-- (DBM 25)
+	self:CDBar(313000, 22.6, CL.count:format(self:SpellName(313000), roarCount + 1))
+	self:DelayedMessage(313000, 12.6, "yellow", CL.soon:format(self:SpellName(313000)))
 end
 
 function mod:EmpoweringShadows(args)
@@ -325,5 +327,5 @@ function mod:DeafeningRoar(args)
 	self:Message(313000, "orange", CL.count:format(args.spellName, roarCount))
 	self:PlaySound(313000, "alert") -- silence soon
 	self:CastBar(313000, 2.3)
-	self:CDBar(313000, 25, CL.count:format(args.spellName, roarCount + 1))
+	self:CDBar(313000, 20.7, CL.count:format(args.spellName, roarCount + 1)) -- 3.3.5: fight log, see above
 end
